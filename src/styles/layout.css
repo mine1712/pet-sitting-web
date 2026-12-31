@@ -23,4 +23,13 @@ input, select, textarea { width: 100%; padding: 11px 13px; border: 1px solid var
 .inline-add input[type="time"] { max-width: 165px; }
 .map-box { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #fcfcfb; }
 .map-box iframe { display: block; width: 100%; height: 240px; border: 0; }
-.map-meta { padding: 12px 14px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; border-top: 1px solid var(--line); font-size: .9rem; }
+.map-meta { padding: 12px 14px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; border-top: 1px solid var(--line); font-size: .9rem; }.reviews-block { margin: 28px 0 40px; display: grid; gap: 18px; }
+.reviews-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: end; }
+.rating-pill { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: .92rem; box-shadow: 0 4px 16px rgba(23,33,30,.04); }
+.reviews-grid { margin: 0; }
+.review-card { position: relative; gap: 10px; }
+.stars { color: #d48a1c; letter-spacing: .08em; font-size: .95rem; }
+.muted-sm { color: var(--muted); font-size: .84rem; font-weight: 600; }
+.review-author { font-size: .94rem; color: var(--ink); }
+.review-form { margin-bottom: 0; padding: 22px; }
+.review-form h3 { margin: 0; font-size: 1.1rem; }
