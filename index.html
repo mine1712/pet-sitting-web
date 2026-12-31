@@ -3,30 +3,112 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pet Care Brighton</title>
+  <title>Brighton Paw Care | Dog &amp; Cat Sitting</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header>
-    <h1>Pet Care &amp; Sitting in Brighton</h1>
-    <p>Home visits, day care &amp; overnight stays for dogs and cats.</p>
+  <header class="hero">
+    <nav class="nav">
+      <span class="brand">Brighton Paw Care</span>
+      <div class="nav-links">
+        <a href="#services">Services</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#booking">Book</a>
+      </div>
+    </nav>
+    <div class="hero-content">
+      <p class="eyebrow">Brighton, UK · Dogs &amp; Cats</p>
+      <h1>Calm, reliable pet care with zero platform markups.</h1>
+      <p class="lead">
+        Drop-in visits at yours, full-day care, or overnight stays. Live calendar sync so you only request open dates.
+      </p>
+      <a class="btn" href="#booking">Check availability</a>
+    </div>
   </header>
 
   <main>
-    <section id="services">
+    <section id="services" class="section">
       <h2>Services</h2>
-      <ul>
-        <li>10-min Drop-in Visit</li>
-        <li>Full Day Care</li>
-        <li>Overnight Stay</li>
-      </ul>
+      <div class="grid">
+        <article class="card">
+          <h3>10-Min Drop-In</h3>
+          <p>Quick check-in, fresh water, litter or garden break, and photo update.</p>
+        </article>
+        <article class="card">
+          <h3>Full Day Care</h3>
+          <p>Company, walks, feeding, and enrichment tailored to your pet's routine.</p>
+        </article>
+        <article class="card">
+          <h3>Overnight Stay</h3>
+          <p>Evening-to-morning care with flexible payment options (card or post-handover).</p>
+        </article>
+      </div>
     </section>
 
-    <section id="booking">
-      <h2>Book or Check Availability</h2>
-      <!-- Pega aquí el código embed inline de Cal.com -->
-      <div id="my-cal-inline" style="width:100%;height:650px;overflow:scroll"></div>
+    <section id="gallery" class="section alt">
+      <h2>Happy Pets &amp; Reviews</h2>
+      <p class="muted">
+        Drop your photos into <code>assets/</code> and replace these placeholders, plus paste 2-3 client quotes.
+      </p>
+      <div class="grid">
+        <figure class="photo-slot">Add photo 1 (dog walk)</figure>
+        <figure class="photo-slot">Add photo 2 (cat visit)</figure>
+        <figure class="photo-slot">Add photo 3 (review card)</figure>
+      </div>
+    </section>
+
+    <section id="booking" class="section">
+      <h2>Request or Book a Date</h2>
+      <p class="muted">
+        Blocked dates are hidden automatically. After confirming, payment can be completed via Stripe or settled at handover if agreed.
+      </p>
+      <div id="my-cal-inline-pet-care" style="width:100%;min-height:620px;overflow:auto;"></div>
     </section>
   </main>
+
+  <footer class="footer">
+    <p>Brighton Paw Care · Direct bookings · 0% booking commission</p>
+  </footer>
+
+  <script>
+    (function (C, A, L) {
+      let p = function (a, ar) { a.q.push(ar); };
+      let d = C.document;
+      C.Cal = C.Cal || function () {
+        let cal = C.Cal;
+        let ar = arguments;
+        if (!cal.loaded) {
+          cal.ns = {};
+          cal.q = cal.q || [];
+          d.head.appendChild(d.createElement("script")).src = A;
+          cal.loaded = true;
+        }
+        if (ar[0] === L) {
+          const api = function () { p(api, arguments); };
+          const namespace = ar[1];
+          api.q = api.q || [];
+          if (typeof namespace === "string") {
+            cal.ns[namespace] = cal.ns[namespace] || api;
+            p(cal.ns[namespace], ar);
+            p(cal, ["initNamespace", namespace]);
+          } else p(cal, ar);
+          return;
+        }
+        p(cal, ar);
+      };
+    })(window, "https://app.cal.com/embed/embed.js", "init");
+
+    Cal("init", "pet-care", { origin: "https://app.cal.com" });
+    // Cambia "TU_USUARIO_CAL/10-min-visit" por el enlace real del evento en Cal.com
+    Cal.ns["pet-care"]("inline", {
+      elementOrSelector: "#my-cal-inline-pet-care",
+      config: { layout: "month_view" },
+      calLink: "TU_USUARIO_CAL/10-min-visit"
+    });
+    Cal.ns["pet-care"]("ui", {
+      hideEventTypeDetails: false,
+      layout: "month_view"
+    });
+  </script>
 </body>
 </html>
