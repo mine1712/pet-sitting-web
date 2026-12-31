@@ -2,9 +2,9 @@
 import "../styles/global.css";
 
 const services = [
-  { slug: "10-min-visit", name: "10-Min Drop-In", price: "£12", desc: "Home check-in, fresh water, litter or garden break, and photo update." },
-  { slug: "full-day-care", name: "Full Day Care", price: "£35", desc: "Walks, feeding, and calm companionship tailored to your pet's routine." },
-  { slug: "overnight-stay", name: "Overnight Stay", price: "£50", desc: "Evening-to-morning care with morning/evening updates and flexible settlement." },
+  { slug: "visit", name: "10-Min Drop-In", price: "£12", desc: "Home check-in, fresh water, litter or garden break, and photo update." },
+  { slug: "overnight-home", name: "Full Day Care", price: "£35", desc: "Walks, feeding, and calm companionship tailored to your pet's routine." },
+  { slug: "overnight-sitter", name: "Overnight Stay", price: "£50", desc: "Evening-to-morning care with morning/evening updates and flexible settlement." },
 ];
 ---
 <!doctype html>
@@ -105,7 +105,7 @@ const services = [
           </div>
           <div class="frame" id="cal-embed"></div>
           <p class="note">
-            Direct link: <a id="cal-direct" href="https://cal.com/pet-care-prueba/10-min-visit" target="_blank" rel="noopener noreferrer">cal.com/pet-care-prueba/10-min-visit</a>
+            Direct link: <a id="cal-direct" href="https://cal.com/pet-care-prueba/visit" target="_blank" rel="noopener noreferrer">cal.com/pet-care-prueba/visit</a>
           </p>
         </div>
       </section>
@@ -150,7 +150,7 @@ const services = [
         mount(b.dataset.selectSlug);
         document.getElementById("booking").scrollIntoView({ behavior: "smooth" });
       }));
-      mount("10-min-visit");
+      mount("visit");
     </script>
   </body>
 </html>
