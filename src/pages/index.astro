@@ -1,160 +1,38 @@
 ---
-import "../styles/global.css";
-
 const services = [
-  { slug: "visit", name: "Visit", price: "Flexible", desc: "Drop-in visit with flexible duration (10 min, 30 min, 1h+) and care notes confirmed at booking." },
-  { slug: "overnight-home", name: "Overnight at client's home", price: "Flexible", desc: "Overnight care at your home with flexible nights, routines, and care notes confirmed at booking." },
-  { slug: "overnight-sitter", name: "Overnight at sitter's home", price: "Flexible", desc: "Overnight boarding at the sitter's home with flexible nights and care notes confirmed at booking." },
+  { id: "visit", label: "Daytime visits" },
+  { id: "overnight-home", label: "Overnight at client's home" },
+  { id: "overnight-sitter", label: "Overnight at sitter's home" },
 ];
 ---
-<!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
-    <meta
-      http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'unsafe-inline' https://app.cal.com https://cal.com; frame-src https://app.cal.com https://cal.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://app.cal.com https://cal.com;"
-    />
-    <title>Brighton Paw Care — Dog &amp; Cat Sitting</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pet Care Booking Request</title>
   </head>
   <body>
-    <header class="topbar">
-      <div class="wrap topbar-inner">
-        <a class="brand" href="#">Brighton Paw Care</a>
-        <nav class="nav" aria-label="Primary">
-          <a href="#services">Services</a>
-          <a href="#reviews">Reviews</a>
-          <a href="#booking">Book</a>
-        </nav>
-      </div>
-    </header>
-
-    <main>
-      <section class="hero">
-        <div class="wrap hero-grid">
-          <div>
-            <p class="kicker">Brighton &amp; Hove · UK</p>
-            <h1>Thoughtful pet care, booked directly.</h1>
-            <p class="lead">
-              Visits, overnight care at your home, and overnight boarding at the sitter's home with flexible duration and care notes confirmed at booking.
-            </p>
-            <div class="actions">
-              <a class="btn btn-primary" href="#booking">Check availability</a>
-              <a class="btn btn-ghost" href="#services">Rates &amp; scope</a>
-            </div>
-          </div>
-          <aside class="trust-box" aria-label="Service highlights">
-            <div class="trust-item"><strong>0% platform fee</strong><span>Direct booking flow; Stripe or agreed handover settlement</span></div>
-            <div class="trust-item"><strong>Flexible requests</strong><span>Duration, nights, and care notes confirmed at booking</span></div>
-            <div class="trust-item"><strong>Dogs &amp; cats</strong><span>Tailored routines &amp; photo notes</span></div>
-          </aside>
-        </div>
-      </section>
-
-      <section id="services">
-        <div class="wrap">
-          <div class="section-head">
-            <h2>Services</h2>
-            <p>Select a service to load its live calendar below.</p>
-          </div>
-          <div class="cards">
-            {services.map((s) => (
-              <article class="card">
-                <div>
-                  <div class="card-head"><h3>{s.name}</h3><span class="price">{s.price}</span></div>
-                  <p>{s.desc}</p>
-                </div>
-                <button class="btn btn-ghost" type="button" data-select-slug={s.slug}>Book {s.name}</button>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="reviews">
-        <div class="wrap">
-          <div class="section-head">
-            <h2>Client Notes</h2>
-            <p>Replace with verified local references once live.</p>
-          </div>
-          <div class="cards">
-            <article class="card"><p>“Calm with both cats and sent updates every morning.”</p><strong>Sarah · Hove</strong></article>
-            <article class="card"><p>“Clear communication and zero friction rebooking.”</p><strong>Tom · Brighton</strong></article>
-            <article class="card"><p>“Respects feeding schedules and medication notes to the letter.”</p><strong>Claire · Kemptown</strong></article>
-          </div>
-        </div>
-      </section>
-
-      <section id="booking">
-        <div class="wrap">
-          <div class="section-head">
-            <h2>Availability &amp; Requests</h2>
-            <p>Payments run via Stripe on Cal.com, or open the direct link for post-handover arrangements.</p>
-          </div>
-          <div class="tab-row" role="tablist">
-            {services.map((s, i) => (
-              <button class="tab" type="button" role="tab" aria-selected={i === 0 ? "true" : "false"} data-slug={s.slug}>
-                {s.name} ({s.price})
-              </button>
-            ))}
-          </div>
-          <div class="frame" id="cal-embed"></div>
-          <p class="note">
-            Direct link: <a id="cal-direct" href="https://cal.com/pet-care-prueba/visit" target="_blank" rel="noopener noreferrer">cal.com/pet-care-prueba/visit</a>
-          </p>
-        </div>
-      </section>
+    <main style="max-width: 640px; margin: 2rem auto; font-family: system-ui, sans-serif;">
+      <h1>Pet Care Request</h1>
+      <p>Select your dates and service. Confirmation, calendar blocking, and cash/in-person payment are coordinated directly.</p>
+      <form id="booking-form" style="display: grid; gap: 0.75rem;">
+        <label>Service <select id="service">{services.map((s) => <option value={s.id}>{s.label}</option>)}</select></label>
+        <label>Check-in <input id="checkin" type="date" required /></label>
+        <label>Check-out <input id="checkout" type="date" required /></label>
+        <label>Notes <textarea id="notes" rows="3" placeholder="Pet name, feeding, meds..."></textarea></label>
+        <button type="submit">Prepare email request</button>
+      </form>
+      <script is:inline>
+        document.getElementById("booking-form")?.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const service = document.getElementById("service").value;
+          const checkin = document.getElementById("checkin").value;
+          const checkout = document.getElementById("checkout").value;
+          const notes = document.getElementById("notes").value;
+          const body = encodeURIComponent(`Service: ${service}\nCheck-in: ${checkin}\nCheck-out: ${checkout}\nNotes: ${notes}`);
+          window.location.href = `mailto:TU_CORREO_REAL?subject=${encodeURIComponent("Pet sitting request")}&body=${body}`;
+        });
+      </script>
     </main>
-
-    <footer>
-      <div class="wrap">Brighton Paw Care · Static Astro build · GitHub Pages</div>
-    </footer>
-
-    <script is:inline>
-      const CAL_USER = "pet-care-prueba";
-      (function (C, A, L) {
-        const p = (a, ar) => { a.q.push(ar); };
-        const d = C.document;
-        C.Cal = C.Cal || function () {
-          const cal = C.Cal; const ar = arguments;
-          if (!cal.loaded) { cal.ns = {}; cal.q = []; const s = d.createElement("script"); s.src = A; s.async = true; d.head.appendChild(s); cal.loaded = true; }
-          if (ar[0] === L) { const api = function () { p(api, arguments); }; const ns = ar[1]; api.q = []; if (typeof ns === "string") { cal.ns[ns] = cal.ns[ns] || api; p(cal.ns[ns], ar); p(cal, ["initNamespace", ns]); } else p(cal, ar); return; }
-          p(cal, ar);
-        };
-      })(window, "https://app.cal.com/embed/embed.js", "init");
-
-      const tabs = [...document.querySelectorAll("[data-slug]")];
-      const host = document.getElementById("cal-embed");
-      const direct = document.getElementById("cal-direct");
-      const initialized = new Set();
-
-      function mount(slug) {
-        tabs.forEach((t) => t.setAttribute("aria-selected", String(t.dataset.slug === slug)));
-        host.replaceChildren();
-        const target = document.createElement("div");
-        target.id = "cal-mount-" + slug;
-        host.appendChild(target);
-        const url = `https://cal.com/${CAL_USER}/${slug}`;
-        direct.href = url;
-        direct.textContent = `cal.com/${CAL_USER}/${slug}`;
-        if (!initialized.has(slug)) {
-          Cal("init", slug, { origin: "https://app.cal.com" });
-          initialized.add(slug);
-        }
-        Cal.ns[slug]("inline", { elementOrSelector: "#" + target.id, calLink: `${CAL_USER}/${slug}`, config: { layout: "month_view" } });
-      }
-
-      tabs.forEach((t) => t.addEventListener("click", () => mount(t.dataset.slug)));
-      document.querySelectorAll("[data-select-slug]").forEach((b) => b.addEventListener("click", () => {
-        mount(b.dataset.selectSlug);
-        document.getElementById("booking").scrollIntoView({ behavior: "smooth" });
-      }));
-      mount("visit");
-    </script>
   </body>
 </html>
