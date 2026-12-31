@@ -1,0 +1,156 @@
+---
+import "../styles/global.css";
+
+const services = [
+  { slug: "10-min-visit", name: "10-Min Drop-In", price: "£12", desc: "Home check-in, fresh water, litter or garden break, and photo update." },
+  { slug: "full-day-care", name: "Full Day Care", price: "£35", desc: "Walks, feeding, and calm companionship tailored to your pet's routine." },
+  { slug: "overnight-stay", name: "Overnight Stay", price: "£50", desc: "Evening-to-morning care with morning/evening updates and flexible settlement." },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline' https://app.cal.com; frame-src https://app.cal.com https://cal.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://app.cal.com;"
+    />
+    <title>Brighton Paw Care — Dog &amp; Cat Sitting</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="#">Brighton Paw Care</a>
+        <nav class="nav" aria-label="Primary">
+          <a href="#services">Services</a>
+          <a href="#reviews">Reviews</a>
+          <a href="#booking">Book</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="wrap hero-grid">
+          <div>
+            <p class="kicker">Brighton &amp; Hove · UK</p>
+            <h1>Thoughtful pet care, booked directly.</h1>
+            <p class="lead">
+              Drop-in visits, full-day care, and overnight stays synced with Apple Calendar so blocked dates never get requested.
+            </p>
+            <div class="actions">
+              <a class="btn btn-primary" href="#booking">Check availability</a>
+              <a class="btn btn-ghost" href="#services">Rates &amp; scope</a>
+            </div>
+          </div>
+          <aside class="trust-box" aria-label="Service highlights">
+            <div class="trust-item"><strong>0% platform fee</strong><span>Direct booking flow; Stripe or agreed handover settlement</span></div>
+            <div class="trust-item"><strong>Apple Calendar sync</strong><span>Real-time availability blocks</span></div>
+            <div class="trust-item"><strong>Dogs &amp; cats</strong><span>Tailored routines &amp; photo notes</span></div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="services">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>Services</h2>
+            <p>Select a service to load its live calendar below.</p>
+          </div>
+          <div class="cards">
+            {services.map((s) => (
+              <article class="card">
+                <div>
+                  <div class="card-head"><h3>{s.name}</h3><span class="price">{s.price}</span></div>
+                  <p>{s.desc}</p>
+                </div>
+                <button class="btn btn-ghost" type="button" data-select-slug={s.slug}>Book {s.name}</button>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="reviews">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>Client Notes</h2>
+            <p>Replace with verified local references once live.</p>
+          </div>
+          <div class="cards">
+            <article class="card"><p>“Calm with both cats and sent updates every morning.”</p><strong>Sarah · Hove</strong></article>
+            <article class="card"><p>“Clear communication and zero friction rebooking.”</p><strong>Tom · Brighton</strong></article>
+            <article class="card"><p>“Respects feeding schedules and medication notes to the letter.”</p><strong>Claire · Kemptown</strong></article>
+          </div>
+        </div>
+      </section>
+
+      <section id="booking">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>Availability &amp; Requests</h2>
+            <p>Payments run via Stripe on Cal.com, or open the direct link for post-handover arrangements.</p>
+          </div>
+          <div class="tab-row" role="tablist">
+            {services.map((s, i) => (
+              <button class="tab" type="button" role="tab" aria-selected={i === 0 ? "true" : "false"} data-slug={s.slug}>
+                {s.name} ({s.price})
+              </button>
+            ))}
+          </div>
+          <div class="frame" id="cal-embed"></div>
+          <p class="note">
+            Direct link: <a id="cal-direct" href="https://cal.com/TU_USUARIO_CAL/10-min-visit" target="_blank" rel="noopener noreferrer">cal.com/TU_USUARIO_CAL/10-min-visit</a>
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">Brighton Paw Care · Static Astro build · GitHub Pages</div>
+    </footer>
+
+    <script is:inline>
+      const CAL_USER = "TU_USUARIO_CAL";
+      (function (C, A, L) {
+        const p = (a, ar) => { a.q.push(ar); };
+        const d = C.document;
+        C.Cal = C.Cal || function () {
+          const cal = C.Cal; const ar = arguments;
+          if (!cal.loaded) { cal.ns = {}; cal.q = []; const s = d.createElement("script"); s.src = A; s.async = true; d.head.appendChild(s); cal.loaded = true; }
+          if (ar[0] === L) { const api = function () { p(api, arguments); }; const ns = ar[1]; api.q = []; if (typeof ns === "string") { cal.ns[ns] = cal.ns[ns] || api; p(cal.ns[ns], ar); p(cal, ["initNamespace", ns]); } else p(cal, ar); return; }
+          p(cal, ar);
+        };
+      })(window, "https://app.cal.com/embed/embed.js", "init");
+
+      const tabs = [...document.querySelectorAll("[data-slug]")];
+      const host = document.getElementById("cal-embed");
+      const direct = document.getElementById("cal-direct");
+
+      function mount(slug) {
+        tabs.forEach((t) => t.setAttribute("aria-selected", String(t.dataset.slug === slug)));
+        host.replaceChildren();
+        const target = document.createElement("div");
+        target.id = "cal-mount-" + slug;
+        host.appendChild(target);
+        const url = `https://cal.com/${CAL_USER}/${slug}`;
+        direct.href = url;
+        direct.textContent = `cal.com/${CAL_USER}/${slug}`;
+        Cal("init", slug, { origin: "https://app.cal.com" });
+        Cal.ns[slug]("inline", { elementOrSelector: "#" + target.id, calLink: `${CAL_USER}/${slug}`, config: { layout: "month_view" } });
+      }
+
+      tabs.forEach((t) => t.addEventListener("click", () => mount(t.dataset.slug)));
+      document.querySelectorAll("[data-select-slug]").forEach((b) => b.addEventListener("click", () => {
+        mount(b.dataset.selectSlug);
+        document.getElementById("booking").scrollIntoView({ behavior: "smooth" });
+      }));
+      mount("10-min-visit");
+    </script>
+  </body>
+</html>
