@@ -15,7 +15,7 @@ const services = [
     <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'unsafe-inline' https://app.cal.com; frame-src https://app.cal.com https://cal.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://app.cal.com;"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline' https://app.cal.com https://cal.com; frame-src https://app.cal.com https://cal.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://app.cal.com https://cal.com;"
     />
     <title>Brighton Paw Care — Dog &amp; Cat Sitting</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -50,7 +50,7 @@ const services = [
           </div>
           <aside class="trust-box" aria-label="Service highlights">
             <div class="trust-item"><strong>0% platform fee</strong><span>Direct booking flow; Stripe or agreed handover settlement</span></div>
-            <div class="trust-item"><strong>Apple Calendar sync</strong><span>Real-time availability blocks</span></div>
+            <div class="trust-item"><strong>Flexible requests</strong><span>Duration, nights, and care notes confirmed at booking</span></div>
             <div class="trust-item"><strong>Dogs &amp; cats</strong><span>Tailored routines &amp; photo notes</span></div>
           </aside>
         </div>
@@ -131,6 +131,7 @@ const services = [
       const tabs = [...document.querySelectorAll("[data-slug]")];
       const host = document.getElementById("cal-embed");
       const direct = document.getElementById("cal-direct");
+      const initialized = new Set();
 
       function mount(slug) {
         tabs.forEach((t) => t.setAttribute("aria-selected", String(t.dataset.slug === slug)));
@@ -141,7 +142,10 @@ const services = [
         const url = `https://cal.com/${CAL_USER}/${slug}`;
         direct.href = url;
         direct.textContent = `cal.com/${CAL_USER}/${slug}`;
-        Cal("init", slug, { origin: "https://app.cal.com" });
+        if (!initialized.has(slug)) {
+          Cal("init", slug, { origin: "https://app.cal.com" });
+          initialized.add(slug);
+        }
         Cal.ns[slug]("inline", { elementOrSelector: "#" + target.id, calLink: `${CAL_USER}/${slug}`, config: { layout: "month_view" } });
       }
 
