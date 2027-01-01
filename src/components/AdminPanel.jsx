@@ -1,145 +1,127 @@
 import { useEffect, useState } from 'react';
-import { supabase } from '../lib/supabase.js';
+import { supabase } from '../lib/supabase';
+import {
+  fetchBookings,
+  updateBookingStatus,
+  deleteBooking,
+} from '../lib/adminBookings';
+import AdminCalendar from './AdminCalendar';
+import AdminBookingsTable from './AdminBookingsTable';
 
 export default function AdminPanel() {
-  const [session, setSession] = useState(null);
-  const [loadingAuth, setLoadingAuth] = useState(true);
-  const [creds, setCreds] = useState({ email: '', password: '' });
-  const [authError, setAuthError] = useState('');
   const [bookings, setBookings] = useState([]);
-  const [blocked, setBlocked] = useState([]);
-  const [blockForm, setBlockForm] = useState({ date: '', reason: '' });
-  const [busy, setBusy] = useState(false);
+  const [blockedDates, setBlockedDates] = useState([]);
+  const [blockDate, setBlockDate] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [busyId, setBusyId] = useState(null);
+  const [error, setError] = useState('');
+
+  async function loadData() {
+    setLoading(true);
+    setError('');
+    try {
+      const [bookingsData, blockedRes] = await Promise.all([
+        fetchBookings(),
+        supabase.from('blocked_dates').select('*').order('date', { ascending: true }),
+      ]);
+      if (blockedRes.error) throw blockedRes.error;
+      setBookings(bookingsData);
+      setBlockedDates(blockedRes.data ?? []);
+    } catch (err) {
+      setError(err.message || 'Error cargando datos del panel');
+    } finally {
+      setLoading(false);
+    }
+  }
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session || null);
-      setLoadingAuth(false);
-    });
-    const { data: sub } = supabase.auth.onAuthStateChange((_ev, nextSession) => {
-      setSession(nextSession || null);
-    });
-    return () => sub.subscription.unsubscribe();
+    loadData();
   }, []);
 
-  const loadData = async () => {
-    setBusy(true);
-    const [bRes, dRes] = await Promise.all([
-      supabase.from('bookings').select('*').order('created_at', { ascending: false }),
-      supabase.from('blocked_dates').select('*').order('date', { ascending: true }),
-    ]);
-    if (!bRes.error) setBookings(bRes.data || []);
-    if (!dRes.error) setBlocked(dRes.data || []);
-    setBusy(false);
-  };
-
-  useEffect(() => {
-    if (session) loadData();
-  }, [session]);
-
-  const signIn = async (e) => {
+  async function handleBlockDate(e) {
     e.preventDefault();
-    setAuthError('');
-    setBusy(true);
-    const { error } = await supabase.auth.signInWithPassword(creds);
-    setBusy(false);
-    if (error) setAuthError(error.message);
-  };
-
-  const signOut = () => supabase.auth.signOut();
-
-  const updateStatus = async (id, status) => {
-    const { error } = await supabase.from('bookings').update({ status }).eq('id', id);
-    if (!error) setBookings((prev) => prev.map((b) => (b.id === id ? { ...b, status } : b)));
-  };
-
-  const deleteBooking = async (id) => {
-    const { error } = await supabase.from('bookings').delete().eq('id', id);
-    if (!error) setBookings((prev) => prev.filter((b) => b.id !== id));
-  };
-
-  const addBlockedDate = async (e) => {
-    e.preventDefault();
-    if (!blockForm.date) return;
-    const { data, error } = await supabase
-      .from('blocked_dates')
-      .upsert({ date: blockForm.date, reason: blockForm.reason.trim() || 'Booked / unavailable' }, { onConflict: 'date' })
-      .select()
-      .single();
-    if (!error && data) {
-      setBlocked((prev) => [...prev.filter((d) => d.date !== data.date), data].sort((a, b) => a.date.localeCompare(b.date)));
-      setBlockForm({ date: '', reason: '' });
+    if (!blockDate) return;
+    setBusyId('block');
+    setError('');
+    try {
+      const { error: err } = await supabase
+        .from('blocked_dates')
+        .insert({ date: blockDate });
+      if (err) throw err;
+      setBlockDate('');
+      await loadData();
+    } catch (err) {
+      setError(err.message || 'No se pudo bloquear la fecha');
+    } finally {
+      setBusyId(null);
     }
-  };
+  }
 
-  const removeBlockedDate = async (id) => {
-    const { error } = await supabase.from('blocked_dates').delete().eq('id', id);
-    if (!error) setBlocked((prev) => prev.filter((d) => d.id !== id));
-  };
+  async function handleStatusChange(id, status) {
+    setBusyId(id);
+    setError('');
+    try {
+      const updated = await updateBookingStatus(id, status);
+      setBookings((prev) => prev.map((b) => (b.id === id ? updated : b)));
+    } catch (err) {
+      setError(err.message || 'No se pudo actualizar la reserva');
+    } finally {
+      setBusyId(null);
+    }
+  }
 
-  if (loadingAuth) return <p className="lead">Checking session...</p>;
+  async function handleDelete(id) {
+    setBusyId(id);
+    setError('');
+    try {
+      await deleteBooking(id);
+      setBookings((prev) => prev.filter((b) => b.id !== id));
+    } catch (err) {
+      setError(err.message || 'No se pudo borrar la reserva');
+    } finally {
+      setBusyId(null);
+    }
+  }
 
-  if (!session) {
-    return (
-      <form onSubmit={signIn}>
-        <span className="tag">Private access</span>
-        <h2>Admin login</h2>
-        <label>Email<input required type="email" value={creds.email} onChange={(e) => setCreds({ ...creds, email: e.target.value })} /></label>
-        <label>Password<input required type="password" value={creds.password} onChange={(e) => setCreds({ ...creds, password: e.target.value })} /></label>
-        {authError && <p className="lead">{authError}</p>}
-        <button className="btn" type="submit" disabled={busy}>{busy ? 'Signing in...' : 'Sign in'}</button>
-      </form>
-    );
+  if (loading) {
+    return <div className="p-6 text-sm text-slate-600">Cargando panel...</div>;
   }
 
   return (
-    <section className="reviews-block">
-      <div className="reviews-head">
-        <div>
-          <span className="tag">Brighton Paw Care</span>
-          <h2 className="card-title">Admin panel</h2>
-        </div>
-        <div className="inline-add">
-          <button className="btn btn-secondary" type="button" onClick={loadData} disabled={busy}>Refresh</button>
-          <button className="btn btn-secondary" type="button" onClick={signOut}>Sign out</button>
-        </div>
+    <div className="mx-auto max-w-6xl space-y-6 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-xl font-bold text-slate-900">Panel de Administración</h2>
+        <form onSubmit={handleBlockDate} className="flex gap-2">
+          <input
+            type="date"
+            value={blockDate}
+            onChange={(e) => setBlockDate(e.target.value)}
+            className="rounded border border-slate-300 px-2.5 py-1.5 text-sm"
+          />
+          <button
+            type="submit"
+            disabled={busyId === 'block'}
+            className="rounded bg-slate-900 px-3 py-1.5 text-sm text-white hover:bg-slate-800 disabled:opacity-50"
+          >
+            Bloquear fecha
+          </button>
+        </form>
       </div>
 
-      <form className="review-form" onSubmit={addBlockedDate}>
-        <h3>Block calendar date</h3>
-        <div className="row2">
-          <label>Date<input required type="date" value={blockForm.date} onChange={(e) => setBlockForm({ ...blockForm, date: e.target.value })} /></label>
-          <label>Reason (optional)<input placeholder="e.g. Fully booked or personal day" value={blockForm.reason} onChange={(e) => setBlockForm({ ...blockForm, reason: e.target.value })} /></label>
+      {error && (
+        <div className="rounded border border-rose-300 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+          {error}
         </div>
-        <button className="btn" type="submit">Block date</button>
-        <div className="slot-list">
-          {blocked.map((d) => (
-            <span className="slot-chip" key={d.id}>
-              {d.date} · {d.reason}
-              <button type="button" aria-label={`Unblock ${d.date}`} onClick={() => removeBlockedDate(d.id)}>×</button>
-            </span>
-          ))}
-        </div>
-      </form>
+      )}
 
-      <div className="grid">
-        {bookings.map((b) => (
-          <article className="card" key={b.id}>
-            <div className="top">
-              <span className="tag">{b.status}</span>
-              <span className="muted-sm">{b.check_in}{b.check_out ? ` → ${b.check_out}` : ''}</span>
-            </div>
-            <h3 className="card-title">{b.name} · {b.service}</h3>
-            <p className="lead">{b.address || 'No address'} · {b.travel_info || 'No travel band'}</p>
-            <p className="lead">{b.notes}</p>
-            <div className="inline-add">
-              <button className="btn" type="button" onClick={() => updateStatus(b.id, 'confirmed')}>Confirm</button>
-              <button className="btn btn-secondary" type="button" onClick={() => updateStatus(b.id, 'rejected')}>Reject</button>
-              <button className="btn btn-secondary" type="button" onClick={() => deleteBooking(b.id)}>Delete</button>
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
+      <AdminCalendar bookings={bookings} blockedDates={blockedDates} />
+
+      <AdminBookingsTable
+        bookings={bookings}
+        onStatusChange={handleStatusChange}
+        onDelete={handleDelete}
+        busyId={busyId}
+      />
+    </div>
   );
 }
