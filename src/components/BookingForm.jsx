@@ -55,7 +55,7 @@ export default function BookingForm({ services }) {
     const travelLine = needsTravel ? `${effectiveBand.label} (${effectiveBand.feeRange})${geo.km != null ? ` · ~${geo.km.toFixed(1)} km from St Peter's` : ''}` : 'Not applicable (sitter home boarding)';
     const { error } = await supabase.from('bookings').insert({ name: form.name.trim(), email: form.email.trim(), address: geo.formatted || form.address.trim(), travel_info: travelLine, service: form.service, frequency: form.frequency, duration: form.duration, location: form.location, check_in: form.checkIn, check_in_time: form.checkInTime, check_out: form.checkOut || null, check_out_time: isStay ? form.checkOutTime : null, visit_times: isStay ? null : visitTimes, payment: form.payment, notes: form.notes.trim(), status: 'pending' });
     if (!error) { setSubmitState({ status: 'ok', message: 'Request saved in Supabase. Status: pending confirmation.' }); setForm((p) => ({ ...p, name: '', email: '', address: '', notes: '' })); return; }
-    window.location.href = `mailto:fantasyfantasy17@gmail.com?subject=Brighton%20Paw%20Care%20Booking&body=${encodeURIComponent([`Name: ${form.name}`, `Service: ${form.service}`, `Check-in: ${form.checkIn}`, `Travel: ${travelLine}`, `Notes: ${form.notes}`].join('\n'))}`;
+    setSubmitState({ status: 'error', message: error.message || 'Could not save booking.' });
   };
   const addTime = () => { if (newTime && !visitTimes.includes(newTime)) setVisitTimes((p) => [...p, newTime].sort()); };
   const removeTime = (t) => setVisitTimes((p) => p.filter((x) => x !== t));
