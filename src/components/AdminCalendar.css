@@ -1,0 +1,15 @@
+.admin-cal { border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; padding: 16px; }
+.admin-cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.admin-cal-title { margin: 0; font-size: 16px; font-weight: 600; text-transform: capitalize; color: #0f172a; }
+.admin-cal-nav { display: flex; gap: 8px; }
+.admin-cal-nav button { border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; padding: 4px 10px; cursor: pointer; }
+.admin-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.admin-cal-dow { text-align: center; font-size: 12px; font-weight: 600; color: #64748b; padding: 4px 0; }
+.admin-cal-cell { min-height: 76px; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px; background: #fff; display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+.admin-cal-empty { background: #f8fafc; border-style: dashed; }
+.admin-cal-blocked { border-color: #fda4af; background: #fff1f2; }
+.admin-cal-confirmed { border-color: #6ee7b7; background: #ecfdf5; }
+.admin-cal-pending { border-color: #fcd34d; background: #fffbeb; }
+.admin-cal-day-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; color: #0f172a; }
+.admin-cal-badge { background: #e11d48; color: #fff; border-radius: 4px; padding: 1px 5px; font-size: 10px; }
+.admin-cal-pill { background: rgba(15, 23, 42, 0.85); color: #fff; border-radius: 4px; padding: 2px 5px; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

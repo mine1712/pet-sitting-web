@@ -1,12 +1,9 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
-import {
-  fetchBookings,
-  updateBookingStatus,
-  deleteBooking,
-} from '../lib/adminBookings';
+import { fetchBookings, updateBookingStatus, deleteBooking } from '../lib/adminBookings';
 import AdminCalendar from './AdminCalendar';
 import AdminBookingsTable from './AdminBookingsTable';
+import './AdminCalendar.css';
 
 export default function AdminPanel() {
   const [bookings, setBookings] = useState([]);
@@ -28,7 +25,7 @@ export default function AdminPanel() {
       setBookings(bookingsData);
       setBlockedDates(blockedRes.data ?? []);
     } catch (err) {
-      setError(err.message || 'Error cargando datos del panel');
+      setError(err.message || 'Failed to load admin data');
     } finally {
       setLoading(false);
     }
@@ -44,14 +41,12 @@ export default function AdminPanel() {
     setBusyId('block');
     setError('');
     try {
-      const { error: err } = await supabase
-        .from('blocked_dates')
-        .insert({ date: blockDate });
+      const { error: err } = await supabase.from('blocked_dates').insert({ date: blockDate });
       if (err) throw err;
       setBlockDate('');
       await loadData();
     } catch (err) {
-      setError(err.message || 'No se pudo bloquear la fecha');
+      setError(err.message || 'Could not block date');
     } finally {
       setBusyId(null);
     }
@@ -64,7 +59,7 @@ export default function AdminPanel() {
       const updated = await updateBookingStatus(id, status);
       setBookings((prev) => prev.map((b) => (b.id === id ? updated : b)));
     } catch (err) {
-      setError(err.message || 'No se pudo actualizar la reserva');
+      setError(err.message || 'Could not update booking');
     } finally {
       setBusyId(null);
     }
@@ -77,51 +72,26 @@ export default function AdminPanel() {
       await deleteBooking(id);
       setBookings((prev) => prev.filter((b) => b.id !== id));
     } catch (err) {
-      setError(err.message || 'No se pudo borrar la reserva');
+      setError(err.message || 'Could not delete booking');
     } finally {
       setBusyId(null);
     }
   }
 
-  if (loading) {
-    return <div className="p-6 text-sm text-slate-600">Cargando panel...</div>;
-  }
+  if (loading) return <div style={{ padding: '24px', color: '#64748b' }}>Loading admin panel...</div>;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-bold text-slate-900">Panel de Administración</h2>
-        <form onSubmit={handleBlockDate} className="flex gap-2">
-          <input
-            type="date"
-            value={blockDate}
-            onChange={(e) => setBlockDate(e.target.value)}
-            className="rounded border border-slate-300 px-2.5 py-1.5 text-sm"
-          />
-          <button
-            type="submit"
-            disabled={busyId === 'block'}
-            className="rounded bg-slate-900 px-3 py-1.5 text-sm text-white hover:bg-slate-800 disabled:opacity-50"
-          >
-            Bloquear fecha
-          </button>
+    <div style={{ maxWidth: '1152px', margin: '0 auto', padding: '16px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+        <h2 style={{ margin: 0, fontSize: '20px', color: '#0f172a' }}>Admin Panel</h2>
+        <form onSubmit={handleBlockDate} style={{ display: 'flex', gap: '8px' }}>
+          <input type="date" value={blockDate} onChange={(e) => setBlockDate(e.target.value)} />
+          <button type="submit" disabled={busyId === 'block'}>Block date</button>
         </form>
       </div>
-
-      {error && (
-        <div className="rounded border border-rose-300 bg-rose-50 px-3 py-2 text-sm text-rose-700">
-          {error}
-        </div>
-      )}
-
+      {error && <div style={{ border: '1px solid #fda4af', background: '#fff1f2', color: '#be123c', padding: '8px 12px', borderRadius: '8px' }}>{error}</div>}
       <AdminCalendar bookings={bookings} blockedDates={blockedDates} />
-
-      <AdminBookingsTable
-        bookings={bookings}
-        onStatusChange={handleStatusChange}
-        onDelete={handleDelete}
-        busyId={busyId}
-      />
+      <AdminBookingsTable bookings={bookings} onStatusChange={handleStatusChange} onDelete={handleDelete} busyId={busyId} />
     </div>
   );
 }
